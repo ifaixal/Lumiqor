@@ -1,3 +1,4 @@
+"Hello World!"
 """Lumiqor website, served with Flask.
 
 Run locally:   python app.py            -> http://127.0.0.1:5000
