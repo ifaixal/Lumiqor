@@ -2,4 +2,4 @@ __pycache__/
 .venv/
 *.pyc
 
-.github/
+main_lumiqor.yml
