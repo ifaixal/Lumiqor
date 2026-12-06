@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lumiqor | The frame that lights the wall and keeps mosquitoes away</title>
+<meta name="description" content="Lumiqor: a gilded picture frame with a warm LED glow behind it and an enclosed mosquito-repellent module on the back.">
+<meta name="theme-color" content="#121419">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='brand/favicon-32.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lumiqor">
+<meta property="og:title" content="Lumiqor">
+<meta property="og:description" content="A gilded picture frame with a warm LED glow and a built-in mosquito-repellent module.">
+<meta property="og:image" content="{{ url_for('static', filename='brand/icon-512.png', _external=True) }}">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="preload" as="image" href="{{ url_for('static', filename='img/frame-front.webp') }}">
+<style>
+/* Layout: the page is a wall. It starts at dusk (indigo plaster, the frame's glow is the only warm light),
+   turns to daytime lime plaster for the practical sections, and goes dark again at the end. */
+:root{
+  --night:#121419;      /* evening wall, near-black like the Lumiqor logo */
+  --night-2:#1a1d24;
+  --mist:#c3cad8;       /* text on the night wall */
+  --plaster:#e2e5dc;    /* daytime lime plaster, slightly green, not cream */
+  --plaster-2:#d5dacd;
+  --ink:#1d2230;        /* text on plaster */
+  --ink-soft:#4a5163;
+  --gilt:#c9a06a;       /* Lumiqor gold, matched to the logo */
+  --gilt-deep:#8a6427;
+  --glow:#ffb54a;       /* LED warm white */
+  --leaf:#56724f;
+  --display:"Cormorant Garamond","Cormorant","Garamond","Times New Roman",serif;
+  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gutr:max(16px,env(safe-area-inset-right,0px));
+  --head:56px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:calc(var(--head) + env(safe-area-inset-top,0px) + 8px)}
+img{max-width:100%}
+#prints{overflow:hidden}
+body{margin:0;background:var(--night);color:var(--mist);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.08;letter-spacing:-.005em;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;z-index:40;background:var(--glow);color:#121419;padding:8px 14px;border-radius:6px;font-weight:600}
+.skip:focus{left:12px}
+.wrap{max-width:1160px;margin-inline:auto;padding-left:var(--gut);padding-right:var(--gutr)}
+
+/* ---------- header ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
+.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;background:color-mix(in srgb,var(--night) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid #ffffff14}
+.top .wrap{height:var(--head);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.mark img{display:block;height:auto}
+.mark .m{width:46px}
+.mark .w{width:112px;margin-top:2px}
+.top nav{display:flex;align-items:center;gap:24px;font-size:.95rem}
+.top nav a{text-decoration:none;color:var(--mist);transition:color .2s}
+.top nav a:hover,.top nav a.cur{color:#f6ecd9}
+.top nav a.cta{color:#121419;background:var(--gilt);padding:8px 16px;border-radius:999px;font-weight:600}
+.top nav a.cta:hover{background:#ddb983;color:#121419}
+.menu{display:none;background:none;border:1px solid #ffffff26;border-radius:8px;width:42px;height:38px;color:#f6ecd9;cursor:pointer;place-items:center;padding:0}
+.menu svg{width:20px;height:20px}
+@media (max-width:760px){
+  .menu{display:grid}
+  .top nav{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--night);border-bottom:1px solid #ffffff14;
+    padding:6px var(--gutr) 14px var(--gut);display:none}
+  .top.open nav{display:flex}
+  .top nav a{padding:13px 0;border-top:1px solid #ffffff0f}
+  .top nav a.cta{margin-top:10px;text-align:center;border-top:0;padding:12px 16px}
+  .top nav{align-items:stretch}
+}
+
+/* ---------- hero: the turning frame ---------- */
+#turn{position:relative;padding-top:calc(var(--head) + env(safe-area-inset-top,0px))}
+.js #turn{height:500vh;height:500svh}
+.pin{display:grid;gap:24px;padding-block:24px 48px}
+.js .pin{position:sticky;top:0;height:100vh;height:100svh;padding-block:calc(var(--head) + env(safe-area-inset-top,0px) + 8px) 20px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;overflow:hidden}
+.js #turn{padding-top:0}
+.copy{position:relative;display:grid;min-width:0}
+.js .step{grid-area:1/1;transition:opacity .35s ease,visibility .35s}
+.js .step{opacity:0;visibility:hidden;align-self:center}
+.js .step.on{opacity:1;visibility:visible}
+.step h1{font-size:clamp(2.3rem,4.8vw,4.2rem);color:#f6ecd9;max-width:15ch}
+.step h2{font-size:clamp(2rem,3.6vw,3.2rem);color:#f6ecd9;max-width:15ch}
+.step p{margin-top:16px;max-width:42ch;color:var(--mist)}
+.step .view{display:block;margin-bottom:14px;color:var(--gilt);font-size:.95rem;font-weight:500}
+.hint{margin-top:22px;font-size:.9rem;color:#8c95a8;display:flex;align-items:center;gap:10px}
+.hint::before{content:"";width:1px;height:28px;background:linear-gradient(var(--glow),transparent)}
+.no-js-only{display:none}
+.brand-eye{display:block;width:clamp(150px,16vw,200px);height:auto;margin:0 0 20px -4px}
+@media (max-width:820px){.brand-eye{width:120px;margin-bottom:10px}}
+@media (max-width:820px) and (max-height:700px){.brand-eye{display:none}}
+
+.rail{display:flex;gap:6px;margin-top:28px;flex-wrap:wrap}
+.rail button{font:500 .85rem/1 var(--body);color:#8c95a8;background:none;border:1px solid #ffffff1f;border-radius:999px;padding:8px 12px;cursor:pointer}
+.rail button[aria-current="true"]{color:#121419;background:var(--glow);border-color:var(--glow)}
+html:not(.js) .rail{display:none}
+html:not(.js) .copy{gap:40px}
+
+.stage{position:relative;height:100%;min-height:320px;display:grid;place-items:center;perspective:1500px;min-width:0}
+.halo{position:absolute;left:50%;top:50%;width:calc(var(--fw) * 2.6);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,#ffb54a66,#ffb54a26 45%,transparent 72%);opacity:var(--halo,.6);will-change:opacity;pointer-events:none}
+.stage{--fw:min(440px,40vw,52vh);--fh:calc(var(--fw) * 1.246);--fd:calc(var(--fw) * .07)}
+@supports (height:1svh){.stage{--fw:min(440px,40vw,52svh)}}
+.f3d{position:relative;width:var(--fw);height:var(--fh);transform-style:preserve-3d;transform:rotateX(0deg) rotateY(-8deg);will-change:transform}
+.face,.edge,.stand{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face{inset:0}
+.face img{width:100%;height:100%;display:block;object-fit:fill}
+.front{transform:translateZ(calc(var(--fd) / 2));box-shadow:0 30px 60px -20px #0009}
+.back{transform:rotateY(180deg) translateZ(calc(var(--fd) / 2))}
+.back img{transform:scaleX(-1);filter:brightness(.78) saturate(.9)}
+.edge{background:linear-gradient(90deg,#5b3e15,#c9a050 30%,#e6c374 50%,#9a722e 75%,#4d3411)}
+.edge.r,.edge.l{width:var(--fd);height:var(--fh);left:calc(50% - var(--fd) / 2);top:0}
+.edge.t,.edge.b{height:var(--fd);width:var(--fw);top:calc(50% - var(--fd) / 2);left:0;background:linear-gradient(180deg,#5b3e15,#c9a050 30%,#e6c374 50%,#9a722e 75%,#4d3411)}
+.edge.r{transform:rotateY(90deg) translateZ(calc(var(--fw) / 2))}
+.edge.l{transform:rotateY(-90deg) translateZ(calc(var(--fw) / 2))}
+.edge.t{transform:rotateX(90deg) translateZ(calc(var(--fh) / 2))}
+.edge.b{transform:rotateX(-90deg) translateZ(calc(var(--fh) / 2))}
+/* LED strip on the back half of each edge */
+.edge::after{content:"";position:absolute;background:#fff1cf;box-shadow:0 0 6px 2px #ffb54a,0 0 16px 4px #ffb54a99}
+.edge.r::after{right:18%;top:2%;bottom:2%;width:2px}
+.edge.l::after{left:18%;top:2%;bottom:2%;width:2px}
+.edge.t::after{bottom:18%;left:2%;right:2%;height:2px}
+.edge.b::after{top:18%;left:2%;right:2%;height:2px}
+
+/* back panel drawn in CSS: felt board, fan grille, hooks, LED run, cable */
+.panel{position:absolute;left:9.7%;top:7.8%;width:80.6%;height:85.2%;background:radial-gradient(120% 90% at 50% 40%,#2b2521,#161210);border-radius:2px;
+  box-shadow:inset 0 0 0 1px #000a}
+.panel .led{position:absolute;inset:-4px;border:3px dotted #ffe2a6;border-radius:3px;box-shadow:0 0 10px 2px #ffb54a99,inset 0 0 12px 1px #ffb54a66}
+.grille{position:absolute;left:34%;top:7%;width:32%;height:15%;border-radius:4px;background:#0e0c0b;
+  box-shadow:inset 0 0 0 2px #3a332d}
+.grille::before{content:"";position:absolute;inset:16% 12%;background:repeating-linear-gradient(180deg,#2c2621 0 3px,transparent 3px 7px);border-radius:2px}
+.grille::after{content:"";position:absolute;inset:6%;background:radial-gradient(circle,#6d6257 0 1.5px,transparent 2px) 0 0/100% 100% no-repeat,
+  radial-gradient(circle at 0 0,#6d6257 0 1.5px,transparent 2px),radial-gradient(circle at 100% 0,#6d6257 0 1.5px,transparent 2px),
+  radial-gradient(circle at 0 100%,#6d6257 0 1.5px,transparent 2px),radial-gradient(circle at 100% 100%,#6d6257 0 1.5px,transparent 2px)}
+.hook{position:absolute;top:9%;width:6%;height:8%;background:#3a3a3c;border-radius:2px;box-shadow:inset 0 -3px 0 #1d1d1e}
+.hook::after{content:"";position:absolute;left:30%;right:30%;top:25%;height:40%;background:#111;border-radius:0 0 4px 4px}
+.hook.a{left:12%}.hook.b{right:12%}
+.cable{position:absolute;left:-14%;bottom:4%;width:40%;height:22%;overflow:visible}
+.screw{position:absolute;width:5px;height:5px;border-radius:50%;background:#5b524a}
+
+.stand{left:26%;top:40%;width:20%;height:62%;transform-origin:50% 0;transform:translateZ(calc(var(--fd) / -2 - 1px)) rotateX(-24deg);
+  background:linear-gradient(90deg,#1c1917,#2c2724 50%,#1c1917);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);backface-visibility:visible;-webkit-backface-visibility:visible}
+
+/* hotspots: 2D labels projected from 3D points by script */
+.spots{position:absolute;inset:0;pointer-events:none}
+.spot{position:absolute;left:0;top:0;opacity:0;transition:opacity .25s ease}
+.spot.on{opacity:1}
+.spot i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--glow);box-shadow:0 0 0 4px #ffb54a40,0 0 14px 2px #ffb54a}
+.spot b{position:absolute;top:-14px;white-space:nowrap;font:600 .82rem/1 var(--body);color:#121419;background:#f6ecd9;padding:7px 10px;border-radius:999px}
+.spot[data-side="r"] b{left:16px}
+.spot[data-side="l"] b{right:16px}
+
+@media (max-width:820px){
+  .js .pin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+  .stage{order:-1;min-height:0}
+  .stage{--fw:min(300px,56vw,34vh)}
+  @supports (height:1svh){.stage{--fw:min(300px,56vw,34svh)}}
+  .step h1{font-size:clamp(1.7rem,7.2vw,2.4rem);max-width:none}
+  .step h2{font-size:clamp(1.5rem,6.4vw,2.1rem);max-width:none}
+  .step p{margin-top:8px;font-size:.98rem}
+  .step .view{margin-bottom:6px}
+  .hint{display:none}
+  .rail{margin-top:14px}
+  .rail button{padding:7px 10px;font-size:.8rem}
+}
+@media (max-width:820px) and (max-height:640px){.step p{display:none}}
+
+/* ---------- shared section styles ---------- */
+section{padding-block:clamp(64px,10vw,120px)}
+.day{background:var(--plaster);color:var(--ink)}
+.day-2{background:var(--plaster-2);color:var(--ink)}
+.sec-h{font-size:clamp(2rem,4vw,3.2rem);max-width:18ch}
+.night .sec-h{color:#f6ecd9}
+.lede{margin-top:18px;max-width:58ch;font-size:1.12rem}
+.day .lede,.day-2 .lede{color:var(--ink-soft)}
+
+/* ---------- prints ---------- */
+.prints{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.pframe{position:relative;width:min(420px,100%);margin-inline:auto;aspect-ratio:390/486;max-width:100%}
+.pframe::before{content:"";position:absolute;inset:-18%;background:radial-gradient(closest-side,#ffb54a55,transparent 70%);z-index:0}
+.pframe img{position:relative;z-index:1;width:100%;height:100%;display:block}
+.art{position:absolute;z-index:2;left:9.7%;top:7.8%;width:80.6%;height:85.2%;opacity:0;transition:opacity .4s ease}
+.art.on{opacity:1}
+.art.blue{background:
+  radial-gradient(circle at 70% 26%,#eef3f8 0 7%,transparent 7.4%),
+  radial-gradient(140% 55% at 20% 100%,#46658a 0 50%,transparent 50.4%),
+  radial-gradient(120% 45% at 90% 100%,#5f7fa5 0 50%,transparent 50.4%),
+  linear-gradient(#9fb7d1,#c9d7e6 60%,#b4c6da)}
+.art.green{background:
+  radial-gradient(circle at 28% 24%,#f2f3e6 0 6%,transparent 6.4%),
+  radial-gradient(150% 60% at 80% 100%,#4b6845 0 50%,transparent 50.4%),
+  radial-gradient(130% 50% at 10% 100%,#6e8d64 0 50%,transparent 50.4%),
+  linear-gradient(#c8d6bd,#e1e8d6 55%,#b9caa9)}
+.art.sand{background:
+  radial-gradient(circle at 50% 38%,#f3c27a 0 11%,transparent 11.4%),
+  radial-gradient(160% 50% at 50% 100%,#a9845b 0 50%,transparent 50.4%),
+  radial-gradient(120% 40% at 15% 100%,#c6a37a 0 50%,transparent 50.4%),
+  linear-gradient(#ead9bf,#f1e4cf 60%,#dcc4a2)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pick button{font:500 .95rem/1 var(--body);color:var(--mist);background:transparent;border:1px solid #ffffff2e;border-radius:999px;padding:11px 16px;cursor:pointer;display:flex;align-items:center;gap:9px}
+.pick button span{width:14px;height:14px;border-radius:50%;display:block}
+.pick button[aria-pressed="true"]{border-color:var(--glow);color:#f6ecd9;background:#ffb54a1a}
+.pick-note{margin-top:18px;min-height:3.2em;max-width:46ch}
+.fine{margin-top:22px;font-size:.88rem;color:#8c95a8;max-width:52ch}
+
+/* ---------- wall comparison ---------- */
+.walls{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,32px)}
+.walls figure{margin:0;min-width:0}
+.walls svg{width:100%;height:auto;display:block;border-radius:6px}
+.walls figcaption{margin-top:12px;font-size:.95rem;color:var(--ink-soft)}
+.walls figcaption strong{color:var(--ink);font-weight:600;display:block;font-size:1.05rem}
+.w-wall{fill:#cfd4c7}.w-wall-n{fill:#1f232c}.w-floor{fill:#b9bfb1}.w-floor-n{fill:#16191f}
+.w-gilt{fill:none;stroke:#b8893c;stroke-width:6}.w-art{fill:#8aa0b8}.w-ink{fill:#3d4456}.w-line{fill:none;stroke:#3d4456;stroke-width:2}
+.w-lamp{fill:#e9c98e}.w-glow{fill:url(#g)}.w-white{fill:#f4f4ef}.w-cab{fill:none;stroke:#e8e6df;stroke-width:2}
+@media (max-width:640px){.walls{grid-template-columns:1fr}}
+
+/* ---------- inside ---------- */
+.inside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,64px);margin-top:44px;align-items:start}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shots figure{margin:0;min-width:0}
+.shots img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:4px;background:var(--plaster-2)}
+.shots figcaption{font-size:.85rem;color:var(--ink-soft);margin-top:8px}
+.specs{margin:0;display:grid;grid-template-columns:auto 1fr;border-top:2px solid var(--ink)}
+.specs dt,.specs dd{margin:0;padding:14px 0;border-bottom:1px solid #1d223026}
+.specs dt{font-weight:600;padding-right:24px}
+.specs dd{color:var(--ink-soft)}
+.specs .num{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+@media (max-width:820px){.inside,.prints{grid-template-columns:1fr}}
+@media (max-width:420px){.specs{grid-template-columns:1fr}.specs dt{border-bottom:0;padding-bottom:0}}
+
+/* ---------- rooms ---------- */
+.rooms{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.rooms h3{font-size:1.75rem;color:var(--ink)}
+.rooms p{margin-top:10px;color:var(--ink-soft);font-size:.98rem}
+.rooms div{border-top:3px solid var(--gilt);padding-top:16px}
+@media (max-width:900px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.rooms{grid-template-columns:1fr}}
+
+/* ---------- safety + build plan ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,80px);margin-top:40px}
+.safe h3,.plan h3{font-family:var(--body);font-weight:600;font-size:1.1rem;color:var(--ink)}
+.safe ul{margin:10px 0 26px;padding-left:1.1em;color:var(--ink-soft)}
+.safe li{margin-top:4px}
+.tests{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tests span{font-size:.9rem;border:1px dashed #1d223059;border-radius:999px;padding:6px 12px;color:var(--ink-soft)}
+.plan ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.plan li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding-bottom:22px;position:relative}
+.plan li::before{content:counter(s);grid-row:span 2;width:36px;height:36px;border-radius:50%;border:2px solid var(--gilt-deep);display:grid;place-items:center;font-family:var(--display);font-size:1.1rem;color:var(--gilt-deep);background:var(--plaster-2);position:relative;z-index:1}
+.plan li:not(:last-child)::after{content:"";position:absolute;left:18px;top:36px;bottom:0;width:2px;background:#8a642755}
+.plan strong{font-weight:600;color:var(--ink);padding-top:6px}
+.plan span{color:var(--ink-soft);font-size:.98rem}
+.cost{margin-top:8px;padding:22px 24px;background:var(--plaster);border-radius:6px}
+.cost .big{font-family:var(--display);font-size:clamp(2rem,4vw,2.8rem);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.cost p{color:var(--ink-soft);font-size:.95rem;margin-top:8px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+
+/* ---------- team ---------- */
+.team{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.team div{min-width:0}
+.team h3{font-size:1.75rem;color:#f6ecd9}
+.team .role{color:var(--gilt);font-weight:500;margin-top:4px}
+.team p:not(.role){margin-top:8px;font-size:.95rem}
+@media (max-width:820px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.team{grid-template-columns:1fr}}
+
+footer{border-top:1px solid #ffffff14;padding-block:56px 40px;font-size:.92rem;color:#8c95a8;text-align:center}
+footer .lock{display:block;width:min(240px,60vw);height:auto;margin:0 auto 18px}
+footer .tag{font-family:var(--display);font-size:1.35rem;color:#e9dcc4;letter-spacing:.02em}
+footer .rule{display:flex;align-items:center;gap:14px;max-width:420px;margin:26px auto 22px;color:var(--gilt)}
+footer .rule::before,footer .rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9a06a99)}
+footer .rule::after{transform:scaleX(-1)}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-bottom:18px}
+footer nav a{text-decoration:none;color:var(--mist)}
+footer nav a:hover{color:#f6ecd9}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .step,.spot,.art{transition:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="mark" href="#turn" aria-label="Lumiqor, back to top">
+      <img class="m" src="{{ url_for('static', filename='brand/lumiqor-mark.webp') }}" width="340" height="236" alt="">
+      <img class="w" src="{{ url_for('static', filename='brand/lumiqor-wordmark.webp') }}" width="575" height="118" alt="Lumiqor">
+    </a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav id="site-nav" aria-label="Sections">
+      <a href="#prints">Prints</a>
+      <a href="#inside">What's inside</a>
+      <a href="#rooms">Where it fits</a>
+      <a href="#safety">Safety</a>
+      <a href="#team" class="cta">Meet the team</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section id="turn" aria-label="The frame from every side" style="padding-block:0">
+  <div class="pin wrap">
+    <div class="copy">
+      <div class="step on" data-step="0">
+        <img class="brand-eye" src="{{ url_for('static', filename='brand/lumiqor-lockup.webp') }}" width="575" height="387" alt="Lumiqor">
+        <span class="view">Front</span>
+        <h1>A picture frame that lights up the wall and runs a mosquito repellent</h1>
+        <p>From the front it is an ordinary gilded frame. The print sits behind a clear protective cover, and you can swap it whenever you want a different picture.</p>
+        <p class="hint">Scroll to turn the frame</p>
+      </div>
+      <div class="step" data-step="1">
+        <span class="view">Edge</span>
+        <h2>Warm light from behind the frame</h2>
+        <p>A low-voltage LED strip runs around the back edge. It lights the wall around the picture in a soft warm glow.</p>
+      </div>
+      <div class="step" data-step="2">
+        <span class="view">Side</span>
+        <h2>Hang it, or stand it on a table</h2>
+        <p>A stand on the back holds the frame upright on a desk, shelf or bedside table. For the wall, use the hooks instead.</p>
+      </div>
+      <div class="step" data-step="3">
+        <span class="view">Back</span>
+        <h2>A small fan behind the grille</h2>
+        <p>The fan pushes air through an enclosed, ventilated module that holds a commercially approved mosquito repellent. You can reach the module for maintenance and replacement.</p>
+      </div>
+      <div class="step" data-step="4">
+        <span class="view">Back, lower</span>
+        <h2>Two wall hooks and one 5V cable</h2>
+        <p>The light and the fan share one 5V cable, the same voltage a USB phone charger puts out. Two hooks at the top take a pair of nails.</p>
+      </div>
+      <div class="rail" role="group" aria-label="Jump to a view">
+        <button type="button" data-go="0" aria-current="true">Front</button>
+        <button type="button" data-go="1">Glow</button>
+        <button type="button" data-go="2">Stand</button>
+        <button type="button" data-go="3">Fan</button>
+        <button type="button" data-go="4">Power</button>
+      </div>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="halo"></div>
+      <div class="f3d" id="f3d">
+        <div class="face front"><img src="{{ url_for('static', filename='img/frame-front.webp') }}" width="390" height="486" alt="" decoding="async" fetchpriority="high"></div>
+        <div class="face back">
+          <img src="{{ url_for('static', filename='img/frame-front.webp') }}" width="390" height="486" alt="" decoding="async">
+          <div class="panel">
+            <div class="led"></div>
+            <div class="grille"></div>
+            <div class="hook a"></div><div class="hook b"></div>
+            <div class="screw" style="left:3%;top:3%"></div><div class="screw" style="right:3%;top:3%"></div>
+            <div class="screw" style="left:3%;bottom:3%"></div><div class="screw" style="right:3%;bottom:3%"></div>
+            <svg class="cable" viewBox="0 0 100 50" preserveAspectRatio="none"><path d="M0 44 C 30 46, 40 30, 62 30 L 82 30" fill="none" stroke="#ece9e2" stroke-width="3" stroke-linecap="round"/><rect x="80" y="25" width="16" height="10" rx="2" fill="#cfcac0"/></svg>
+          </div>
+        </div>
+        <div class="edge r"></div><div class="edge l"></div><div class="edge t"></div><div class="edge b"></div>
+        <div class="stand"></div>
+      </div>
+      <div class="spots" id="spots">
+        <div class="spot" data-for="0" data-p="0,-.05,1"><i></i><b>Replaceable print</b></div>
+        <div class="spot" data-for="1" data-p=".5,-.18,-.6"><i></i><b>LED strip</b></div>
+        <div class="spot" data-for="2" data-p="stand"><i></i><b>Table stand</b></div>
+        <div class="spot" data-for="3" data-p="0,-.31,-1"><i></i><b>Fan and repellent module</b></div>
+        <div class="spot" data-for="4" data-p="-.3,-.33,-1"><i></i><b>Wall hook</b></div>
+        <div class="spot" data-for="4" data-p=".44,.38,-1"><i></i><b>5V cable</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prints" class="night">
+  <div class="wrap prints">
+    <div class="pframe">
+      <img src="{{ url_for('static', filename='img/frame-front.webp') }}" width="390" height="486" alt="The frame with its sample print" loading="lazy" decoding="async">
+      <div class="art blue" data-art="blue"></div>
+      <div class="art green" data-art="green"></div>
+      <div class="art sand" data-art="sand"></div>
+    </div>
+    <div>
+      <h2 class="sec-h">Pick a print for the room it hangs in</h2>
+      <p class="lede">The print is replaceable, so the frame can move from a bedroom to a reception desk without looking out of place. Try a few.</p>
+      <div class="pick" role="group" aria-label="Choose a print">
+        <button type="button" data-pick="orig" aria-pressed="true"><span style="background:#7a2a22"></span>Sample print</button>
+        <button type="button" data-pick="blue" aria-pressed="false"><span style="background:#7f9fc0"></span>Soft blue</button>
+        <button type="button" data-pick="green" aria-pressed="false"><span style="background:#6e8d64"></span>Soft green</button>
+        <button type="button" data-pick="sand" aria-pressed="false"><span style="background:#c9a77f"></span>Warm neutral</button>
+      </div>
+      <p class="pick-note" id="pick-note">The print our team designed for the launch. Deep reds and old gold, made to sit under the warm light.</p>
+      <p class="fine">Colour notes are décor suggestions only. They are not medical or therapeutic claims.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wall" class="day">
+  <div class="wrap">
+    <h2 class="sec-h">Three things on the wall become one</h2>
+    <p class="lede">Most rooms already have a picture on the wall, a lamp on a table and a repellent plugged in near the floor, each with its own cable and its own spot. Lumiqor does all three from one place on the wall.</p>
+    <div class="walls">
+      <figure>
+        <svg viewBox="0 0 320 220" role="img" aria-label="A wall with a picture, a table lamp and a plug-in repellent, each separate">
+          <rect class="w-wall" width="320" height="220"/>
+          <rect class="w-floor" y="190" width="320" height="30"/>
+          <rect class="w-gilt" x="118" y="34" width="70" height="86"/><rect class="w-art" x="121" y="37" width="64" height="80"/>
+          <rect class="w-ink" x="208" y="140" width="80" height="6"/><rect class="w-ink" x="214" y="146" width="4" height="44"/><rect class="w-ink" x="278" y="146" width="4" height="44"/>
+          <path class="w-lamp" d="M232 108 h32 l-6 22 h-20 z"/><rect class="w-ink" x="246" y="130" width="4" height="10"/>
+          <path class="w-line" d="M250 140 C 250 170, 300 175, 300 188"/>
+          <rect class="w-white" x="40" y="168" width="18" height="18" rx="2"/><rect class="w-ink" x="44" y="160" width="10" height="14" rx="2"/>
+          <path class="w-line" d="M49 160 C 49 140, 30 140, 30 120"/>
+        </svg>
+        <figcaption><strong>Today</strong>A picture, a lamp and a plug-in repellent. Three items, two cables, three places to dust.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 320 220" role="img" aria-label="The same wall at night with one glowing frame and one cable">
+          <defs><radialGradient id="g"><stop offset="0" stop-color="#ffb54a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb54a" stop-opacity="0"/></radialGradient></defs>
+          <rect class="w-wall-n" width="320" height="220"/>
+          <rect class="w-floor-n" y="190" width="320" height="30"/>
+          <ellipse class="w-glow" cx="160" cy="88" rx="95" ry="92"/>
+          <rect class="w-gilt" x="118" y="34" width="84" height="104"/><rect class="w-art" x="121" y="37" width="78" height="98" style="fill:#5a3a33"/>
+          <path class="w-cab" d="M196 138 C 196 165, 240 168, 240 186"/>
+          <rect class="w-white" x="232" y="172" width="16" height="16" rx="2" style="opacity:.8"/>
+        </svg>
+        <figcaption><strong>With Lumiqor</strong>One frame, one 5V cable. The light and the repellent are already behind the picture.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="inside" class="day" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec-h">What's inside</h2>
+    <p class="lede">We are past the drawing stage. The photo on the right is our working prototype with the back panel off: the LED strip runs the full edge, with the power board in the lower corner.</p>
+    <div class="inside">
+      <div class="shots">
+        <figure><img src="{{ url_for('static', filename='img/render-side.webp') }}" width="232" height="384" alt="Concept render of the frame from the side, standing on its stand with the LED strip lit" loading="lazy" decoding="async"><figcaption>Concept render, side</figcaption></figure>
+        <figure><img src="{{ url_for('static', filename='img/prototype-back.webp') }}" width="516" height="725" alt="Working prototype back panel with an LED strip around all four edges and a small power board" loading="lazy" decoding="async"><figcaption>Working prototype, back panel</figcaption></figure>
+      </div>
+      <dl class="specs">
+        <dt>Artwork</dt><dd>Replaceable print behind a clear protective cover</dd>
+        <dt>Light</dt><dd>Low-voltage warm LED strip fitted along the rear edge, with insulated wiring</dd>
+        <dt>Repellent</dt><dd>Separate enclosed module with a small fan and ventilation. Holds a complete, commercially approved repellent device</dd>
+        <dt>Power</dt><dd><span class="num">5V</span> input through one cable and a certified adapter</dd>
+        <dt>Mounting</dt><dd>Two wall hooks, or the stand for tables and shelves</dd>
+        <dt>Prototype cost</dt><dd><span class="num">Rs. 2,000–2,500</span> per frame, estimated</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="rooms" class="day-2">
+  <div class="wrap">
+    <h2 class="sec-h">Where it fits</h2>
+    <div class="rooms">
+      <div><h3>Homes</h3><p>Bedrooms and lounges where a picture, a night light and a repellent would otherwise sit in three different places.</p></div>
+      <div><h3>Hotels and guest houses</h3><p>One tidy fixture per guest room or lounge wall, with nothing extra plugged in by the bed.</p></div>
+      <div><h3>Offices and waiting areas</h3><p>Fewer separate decorations and lamps on reception walls.</p></div>
+      <div><h3>Counselling rooms</h3><p>Calm artwork and low light can help a room feel more welcoming.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="safety" class="day">
+  <div class="wrap">
+    <h2 class="sec-h">Safety and the build plan</h2>
+    <div class="two">
+      <div class="safe">
+        <h3>LED and wiring</h3>
+        <ul><li>Low-voltage LED strips</li><li>A suitable certified power adapter</li><li>Insulated wiring throughout</li></ul>
+        <h3>Repellent module</h3>
+        <ul><li>Uses a complete, commercially approved device, never a modified one</li><li>Follow the device maker's instructions</li><li>Kept in its own ventilated housing, with access for maintenance and replacement</li></ul>
+        <h3>Testing we still have to do</h3>
+        <div class="tests"><span>Frame stability</span><span>Electrical connections</span><span>Heat build-up</span><span>Light output</span><span>Ease of maintenance</span><span>Everyday use</span></div>
+        <p style="margin-top:12px;font-size:.92rem;color:var(--ink-soft)">These tests are planned. We have no results to publish yet.</p>
+      </div>
+      <div class="plan">
+        <h3>How we are building it</h3>
+        <ol>
+          <li><strong>Build the frame</strong><span>Settle on dimensions and frame materials.</span></li>
+          <li><strong>Add the artwork</strong><span>Fit the replaceable print and its protective cover.</span></li>
+          <li><strong>Install the rear lighting</strong><span>Fit the LED strips and test how evenly they light the wall.</span></li>
+          <li><strong>Develop the repellent module</strong><span>Design the enclosed housing and its ventilation.</span></li>
+          <li><strong>Test and improve</strong><span>Collect feedback and refine the final design.</span></li>
+        </ol>
+        <div class="cost">
+          <div class="big">Rs. 2,000–2,500</div>
+          <p>Estimated cost to make one prototype frame. This is not a retail price; it will move with material quality, size and the parts we choose.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="night">
+  <div class="wrap">
+    <h2 class="sec-h">The team</h2>
+    <p class="lede">Six students building Lumiqor for BFEST.</p>
+    <div class="team">
+      <div><h3>Sayed Ibtehaj</h3><p class="role">Team lead</p><p>Runs the project, makes the final calls and keeps the timeline on track.</p></div>
+      <div><h3>Muhammad Taufeeq</h3><p class="role">Finance and costing</p><p>Works out manufacturing costs and keeps the budget.</p></div>
+      <div><h3>Kashmala Shahid</h3><p class="role">Management</p><p>Plans operations and how the work gets done.</p></div>
+      <div><h3>Wajeeha</h3><p class="role">Human resources</p><p>Coordinates the team and who handles what.</p></div>
+      <div><h3>Shafay</h3><p class="role">Marketing and sales</p><p>Brand, promotion and finding the first customers.</p></div>
+      <div><h3>Muhammad Sulaiman</h3><p class="role">Sales and distribution</p><p>Plans how frames reach buyers and handles delivery.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img class="lock" src="{{ url_for('static', filename='brand/lumiqor-lockup.webp') }}" width="575" height="387" alt="Lumiqor" loading="lazy" decoding="async">
+    <p class="tag">Light, art and comfort in one frame.</p>
+    <div class="rule" aria-hidden="true">&#10022;</div>
+    <nav aria-label="Footer">
+      <a href="#prints">Prints</a><a href="#inside">What's inside</a><a href="#rooms">Where it fits</a><a href="#safety">Safety</a><a href="#team">Team</a>
+    </nav>
+    <p>&copy; <span id="yr">2026</span> Lumiqor. A BFEST innovation project. Prototype stage, so specs and costs may change.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---- turning frame ---- */
+  // poses: rotateX, rotateY (deg), halo strength
+  var P=[[0,-8,.55],[6,28,1],[-4,-72,.8],[0,-180,.85],[10,-202,.85]];
+  var N=P.length;
+  var sec=document.getElementById('turn'), f3d=document.getElementById('f3d'), stage=f3d.parentNode;
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var rail=[].slice.call(document.querySelectorAll('.rail button'));
+  var spots=[].slice.call(document.querySelectorAll('.spot'));
+  var cur=-1, queued=false, visible=true;
+  function ease(t){return t*t*(3-2*t)}
+  function clamp(v,a,b){return v<a?a:v>b?b:v}
+
+  function project(x,y,z,rx,ry,w,h,persp){
+    var b=ry*Math.PI/180,a=rx*Math.PI/180;
+    var x1=x*Math.cos(b)+z*Math.sin(b), z1=-x*Math.sin(b)+z*Math.cos(b);
+    var y2=y*Math.cos(a)-z1*Math.sin(a), z2=y*Math.sin(a)+z1*Math.cos(a);
+    var s=persp/(persp-z2);
+    return [w/2+x1*s,h/2+y2*s];
+  }
+  function spotPoint(el,fw,fh,fd){
+    var p=el.getAttribute('data-p');
+    if(p==='stand'){ // 75% down the stand, which hangs back at 24deg from a hinge 40% down the frame
+      var L=fh*.62*.75,t=24*Math.PI/180;
+      return [-fw*.14,-fh*.1+L*Math.cos(t),-fd/2-L*Math.sin(t)];
+    }
+    var v=p.split(',').map(Number);
+    return [v[0]*fw,v[1]*fh,v[2]*fd/2];
+  }
+
+  function render(){
+    queued=false;
+    var r=sec.getBoundingClientRect();
+    var total=sec.offsetHeight-window.innerHeight;
+    var prog=total>0?clamp(-r.top/total,0,1):0;
+    var fl=prog*(N-1), i=Math.min(Math.floor(fl),N-2), t=fl-i;
+    // hold each pose for a while, then turn
+    var k=clamp((t-.3)/.55,0,1);
+    k=reduce.matches?(k<.5?0:1):ease(k);
+    var A=P[i],B=P[i+1];
+    var rx=A[0]+(B[0]-A[0])*k, ry=A[1]+(B[1]-A[1])*k, halo=A[2]+(B[2]-A[2])*k;
+    f3d.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
+    stage.style.setProperty('--halo',halo.toFixed(3));
+    var active=k<.5?i:i+1;
+    var settled=(k===0||k===1);
+    if(active!==cur){
+      cur=active;
+      steps.forEach(function(s,j){s.classList.toggle('on',j===cur)});
+      rail.forEach(function(b,j){b.setAttribute('aria-current',j===cur?'true':'false')});
+    }
+    var w=stage.clientWidth,h=stage.clientHeight,fw=f3d.offsetWidth,fh=f3d.offsetHeight,fd=fw*.07;
+    spots.forEach(function(el){
+      var show=settled&&+el.getAttribute('data-for')===cur;
+      el.classList.toggle('on',show);
+      if(!show)return;
+      var q=spotPoint(el,fw,fh,fd), s=project(q[0],q[1],q[2],rx,ry,w,h,1500);
+      el.style.transform='translate('+s[0].toFixed(1)+'px,'+s[1].toFixed(1)+'px)';
+      el.setAttribute('data-side',s[0]<w/2?'l':'r');
+    });
+  }
+  function req(){if(!queued&&visible){queued=true;requestAnimationFrame(render)}}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible)req()}).observe(sec);
+  }
+  window.addEventListener('scroll',req,{passive:true});
+  window.addEventListener('resize',req);
+  rail.forEach(function(b){
+    b.addEventListener('click',function(){
+      var n=+b.getAttribute('data-go');
+      var total=sec.offsetHeight-window.innerHeight;
+      var y=sec.getBoundingClientRect().top+window.scrollY+total*(n/(N-1));
+      window.scrollTo({top:y,behavior:reduce.matches?'auto':'smooth'});
+    });
+  });
+  render();
+
+  /* ---- header: mobile menu, active link ---- */
+  var top=document.getElementById('top'), menu=top.querySelector('.menu');
+  var navLinks=[].slice.call(top.querySelectorAll('nav a'));
+  function closeMenu(){top.classList.remove('open');menu.setAttribute('aria-expanded','false')}
+  menu.addEventListener('click',function(){
+    var open=!top.classList.contains('open');
+    top.classList.toggle('open',open);menu.setAttribute('aria-expanded',open?'true':'false');
+  });
+  navLinks.forEach(function(a){a.addEventListener('click',closeMenu)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
+  document.addEventListener('click',function(e){if(!top.contains(e.target))closeMenu()});
+  if('IntersectionObserver' in window){
+    var byId={};navLinks.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      var a=byId[e.target.id];if(!a)return;
+      if(e.isIntersecting){navLinks.forEach(function(x){x.classList.toggle('cur',x===a)})}
+    })},{rootMargin:'-45% 0px -50% 0px'});
+    Object.keys(byId).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+  }
+  var yr=document.getElementById('yr');if(yr)yr.textContent=new Date().getFullYear();
+
+  /* ---- print picker ---- */
+  var notes={
+    orig:'The print our team designed for the launch. Deep reds and old gold, made to sit under the warm light.',
+    blue:'Soft blue is usually linked with calm and quiet. A good match for bedrooms and counselling rooms.',
+    green:'Soft green brings in a bit of nature and a restful mood. Works well in lounges and waiting areas.',
+    sand:'Warm neutrals make a room feel balanced and warm, and they suit almost any wall colour.'
+  };
+  var arts=[].slice.call(document.querySelectorAll('.art'));
+  var picks=[].slice.call(document.querySelectorAll('[data-pick]'));
+  var note=document.getElementById('pick-note');
+  picks.forEach(function(b){
+    b.addEventListener('click',function(){
+      var v=b.getAttribute('data-pick');
+      picks.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      arts.forEach(function(a){a.classList.toggle('on',a.getAttribute('data-art')===v)});
+      note.textContent=notes[v];
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
